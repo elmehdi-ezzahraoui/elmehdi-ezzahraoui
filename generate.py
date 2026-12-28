@@ -36,12 +36,16 @@ def pixel(x, y, word, s, fill):
     out = ""
     for i, ch in enumerate(word):
         for r, v in enumerate(map(int, F.get(ch, "0,0,0,0,0,0,0").split(","))):
-            out += "".join(rect(x+i*6*s+c*s, y+r*s, s, s, fill) for c in range(5) if v >> (4-c) & 1)
+            out += f'<g class="f" style="animation-delay:{i*.12:.2f}s">' + "".join(rect(x+i*6*s+c*s, y+r*s, s, s, fill) for c in range(5) if v >> (4-c) & 1) + "</g>"
     return out
 
 def save(name, w, h, body):
     css = ("text{font-family:ui-monospace,Consolas,monospace}.p{animation:p 2.4s ease-in-out infinite}"
-           "@keyframes p{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.p{animation:none}}")
+           "@keyframes p{50%{opacity:.15}}"
+           ".f{animation:f .5s both}@keyframes f{from{opacity:0}}"
+           ".g,.u,.z{transform-box:fill-box;animation:g 1.4s ease-out both}.u{animation-name:u;transform-origin:bottom}"
+           ".z{animation-name:z;transform-origin:center}@keyframes g{from{transform:scaleX(0)}}"
+           "@keyframes u{from{transform:scaleY(0)}}@keyframes z{from{transform:scale(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}")
     open(name, "w", encoding="utf-8").write(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}"><style>{css}</style>'
         + rect(0, 0, w, h, BG, 'rx="14"') + body + "</svg>")
@@ -56,6 +60,9 @@ def header():
     for p in pts:
         for q in sorted(pts, key=lambda q: math.dist(p, q))[1:4]:
             s += f'<path d="M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}" stroke="{LINE}" stroke-width="2"/>'
+    for i, p in enumerate(pts[:14]):
+        q = sorted(pts, key=lambda q: math.dist(p, q))[1]
+        s += f'<circle r="3" fill="{FG}"><animateMotion dur="{1.5+i%4*.5}s" repeatCount="indefinite" path="M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}"/></circle>'
     for i, (x, y) in enumerate(pts):
         s += f'<circle class="p" style="animation-delay:{i*.17:.2f}s" cx="{x:.0f}" cy="{y:.0f}" r="5" fill="{A if i%3==0 else B}"/>'
     save("header.svg", 900, 275, s)
@@ -97,13 +104,13 @@ def stats(u):
         s += f'<polygon points="{" ".join(pt(i,k) for i in range(n))}" fill="none" stroke="{LINE}"/>'
     if top:
         m = top[0][1]
-        s += f'<polygon points="{" ".join(pt(i,90*math.sqrt(v/m)) for i,(_,v) in enumerate(top))}" fill="{A}" fill-opacity=".25" stroke="{A}" stroke-width="2"/>'
+        s += f'<polygon points="{" ".join(pt(i,90*math.sqrt(v/m)) for i,(_,v) in enumerate(top))}" class="z" fill="{A}" fill-opacity=".25" stroke="{A}" stroke-width="2"/>'
     for i, (name, v) in enumerate(top):
         x, y = pt(i, 112).split(",")
         s += text(x, y, name, 12, FG, 'text-anchor="middle"')
         y = 68 + i*32
         s += text(440, y, name, 13) + text(870, y, f"{v/total:.1%}", 13, A, 'text-anchor="end"')
-        s += rect(440, y+7, 430, 4, LINE) + rect(440, y+7, 430*v/total, 4, A if i % 2 == 0 else B)
+        s += rect(440, y+7, 430, 4, LINE) + rect(440, y+7, 430*v/total, 4, A if i % 2 == 0 else B, 'class="g"')
     items = [("dépôts publics", repos["totalCount"]), ("commits (12 mois)", cc["totalCommitContributions"]),
              ("pull requests", u["pullRequests"]["totalCount"]),
              ("étoiles", sum(r["stargazerCount"] for r in repos["nodes"]))]
@@ -121,13 +128,13 @@ def stats(u):
             pulse = f'class="p" style="animation-delay:{w*.05:.2f}s"' if c else ""
             s += rect(30+w*16, 418+d*16, 12, 12, B if c else LINE, f'rx="3" {pulse}')
         h = 90*sums[w]/best
-        s += rect(30+w*16, 650-h, 12, h+2, A)
+        s += rect(30+w*16, 650-h, 12, h+2, A, f'class="u" style="animation-delay:{w*.03:.2f}s"')
     s += text(30, 565, f"> par semaine (record : {best})", 13, DIM)
     save("stats.svg", 900, 675, s)
 
 def cards():
     for i, (repo, l1, l2, tech) in enumerate(PROJECTS):
-        s = rect(0, 0, 6, 160, A if i % 2 == 0 else B) + text(28, 42, repo, 20, FG, 'font-weight="bold"')
+        s = rect(0, 0, 6, 160, A if i % 2 == 0 else B, 'class="p"') + text(28, 42, repo, 20, FG, 'font-weight="bold"')
         s += text(28, 76, l1, 14, DIM) + text(28, 98, l2, 14, DIM) + text(28, 135, tech, 13, B)
         save(f"card{i}.svg", 440, 160, s)
 
