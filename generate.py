@@ -132,7 +132,7 @@ def avatar():
         r = urllib.request.urlopen(f"https://github.com/{USER}.png?size={size}")
         return f"data:{r.headers.get_content_type()};base64," + base64.b64encode(r.read()).decode()
     s = panel(8, 8, 284, 334, r=12)
-    s += pixel(52, 22, "PLAYER-1", 4, FG, shadow=RED)
+    s += pixel(52, 22, "USER", 4, FG, shadow=RED)
     s += rect(24, 58, 252, 1, LINE)
     pos = 'x="26" y="72" width="248" height="248"'
     s += (
