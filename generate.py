@@ -3,7 +3,7 @@ from html import escape
 
 # ===== PERSONNALISEZ ICI =====
 NAME = ["EL-MEHDI", "EZ-ZAHRAOUI"]
-TAGLINE = "Java, Spring Boot, Angular + AI"
+TAGLINE = "Java, Spring Boot, Angular"
 PROJECTS = [  # (dépôt, icône, description, [tags])
     ("ERP_station", "⛽", "ERP modulaire pour station-service en architecture microservices.", ["Java", "Spring Boot", "Angular"]),
     ("ebank-ms-app", "🏦", "Application bancaire distribuée avec services découplés et sécurité.", ["Java", "Spring", "Microservices"]),
@@ -14,19 +14,9 @@ PROJECTS = [  # (dépôt, icône, description, [tags])
 
 USER = os.getenv("GITHUB_REPOSITORY_OWNER", "elmehdi-ezzahraoui")
 
-# Palette alignée sur les captures (dominante sombre + rouge signal, vert réservé aux accents ciblés)
-BG = "#090b0e"
-PANEL = "#0f1318"
-FG = "#eef2f6"
-DIM = "#8b96a5"
-RED = "#ff4b57"
-CORAL = "#ff785a"
-AMBER = "#f5b041"
-LIME = "#a8e05f"
-GREEN = "#2fd681"
-BLUE = "#3aa6ff"
-LINE = "#1e2630"
-EMPTY = "#151b22"
+BG, PANEL, FG, DIM = "#090b0e", "#0e1318", "#eef3f7", "#8d99a6"
+RED, CORAL, AMBER, LIME, GREEN, BLUE = "#ff4b5a", "#ff7a59", "#f5b041", "#a6e22e", "#2fd681", "#3aa6ff"
+LINE, EMPTY = "#1d252f", "#151b22"
 
 # Police pixel 5x7 : une valeur (0-31) par ligne
 F = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ-1", """14,17,17,31,17,17,17 30,17,30,17,17,17,30 14,17,16,16,16,17,14
@@ -55,7 +45,7 @@ def pixel(x, y, word, s, fill, shadow=None):
                 if (v >> (4 - c)) & 1:
                     px, py = x + i * 6 * s + c * s, y + r * s
                     if shadow:
-                        cells.append(rect(px + s * 0.45, py + s * 0.45, s, s, shadow))
+                        cells.append(rect(px + s * 0.55, py + s * 0.55, s, s, shadow))
                     cells.append(rect(px, py, s, s, fill))
         out += f'<g class="f" style="animation-delay:{i*0.09:.2f}s">{"".join(cells)}</g>'
     return out
@@ -83,29 +73,29 @@ def save(name, w, h, body):
     with open(name, "w", encoding="utf-8") as f:
         f.write(svg)
 
-def tree_art(cx=710, base_y=248):
+def tree_art(cx=715, base_y=252):
     branches = [
-        (cx, base_y, cx, base_y - 78, 7),
-        (cx, base_y - 52, cx - 62, base_y - 115, 4.5),
-        (cx, base_y - 58, cx + 68, base_y - 122, 4.5),
-        (cx - 35, base_y - 88, cx - 105, base_y - 150, 3),
-        (cx - 12, base_y - 76, cx - 18, base_y - 168, 3),
-        (cx + 25, base_y - 86, cx + 22, base_y - 172, 3),
-        (cx + 55, base_y - 108, cx + 118, base_y - 152, 3),
+        (cx, base_y, cx, base_y - 72, 7.5),
+        (cx, base_y - 46, cx - 64, base_y - 108, 4.8),
+        (cx, base_y - 52, cx + 68, base_y - 114, 4.8),
+        (cx - 42, base_y - 84, cx - 112, base_y - 144, 3.2),
+        (cx - 16, base_y - 72, cx - 26, base_y - 166, 3.2),
+        (cx + 22, base_y - 84, cx + 24, base_y - 170, 3.2),
+        (cx + 52, base_y - 100, cx + 118, base_y - 146, 3.2),
     ]
     out = "".join(
-        f'<path d="M{x1} {y1} Q{(x1+x2)/2} {min(y1,y2)-14} {x2} {y2}" fill="none" stroke="#2a323d" stroke-width="{w}" stroke-linecap="round"/>'
+        f'<path d="M{x1} {y1} Q{(x1+x2)/2} {min(y1,y2)-16} {x2} {y2}" fill="none" stroke="#2c3540" stroke-width="{w}" stroke-linecap="round"/>'
         for x1, y1, x2, y2, w in branches
     )
     leaves = [
-        (-95,-155,RED),(-75,-172,RED),(-55,-145,GREEN),(-115,-135,RED),(-32,-178,RED),
-        (-12,-188,GREEN),(14,-186,RED),(36,-174,RED),(68,-168,GREEN),(95,-162,RED),
-        (118,-144,RED),(132,-124,RED),(-65,-122,RED),(48,-132,GREEN),(0,-152,RED),
-        (-128,-112,RED),(82,-112,RED),(106,-102,RED),(-45,-164,RED),(25,-154,GREEN),
+        (-102,-148,RED),(-82,-168,GREEN),(-62,-142,RED),(-122,-128,GREEN),(-40,-176,RED),
+        (-18,-186,GREEN),(12,-184,RED),(36,-174,GREEN),(66,-168,RED),(96,-160,GREEN),
+        (118,-142,RED),(134,-122,GREEN),(-70,-118,RED),(48,-130,GREEN),(-6,-152,RED),
+        (-132,-106,RED),(84,-108,GREEN),(108,-98,RED),(-48,-160,GREEN),(28,-152,RED),
     ]
     for i, (dx, dy, col) in enumerate(leaves):
         x, y = cx + dx, base_y + dy
-        out += f'<circle class="p" style="animation-delay:{i*0.14:.2f}s" cx="{x}" cy="{y}" r="{3.2 if i%2 else 4.2}" fill="{col}"/>'
+        out += f'<circle class="p" style="animation-delay:{i*0.13:.2f}s" cx="{x}" cy="{y}" r="{3.2 if i%2 else 4.2}" fill="{col}"/>'
     return out
 
 def header(repos_count, contrib_count):
@@ -120,7 +110,7 @@ def header(repos_count, contrib_count):
         text(36, 212, "$ ", 16, GREEN)
         + text(54, 212, TAGLINE, 16, FG)
         + rect(54 + len(TAGLINE) * 9.6, 197, 10, 19, GREEN, 'class="cur"')
-        + rect(36, 232, 828, 1, LINE)
+        + rect(36, 232, 520, 1, LINE)
         + rect(36, 245, 11, 11, RED, 'rx="2"')
         + rect(52, 245, 11, 11, GREEN, 'rx="2"')
         + text(74, 255, "MOROCCO", 12, DIM)
@@ -139,10 +129,11 @@ def avatar():
     s += (
         '<clipPath id="avc"><rect x="26" y="72" width="248" height="248" rx="8"/></clipPath>'
         '<filter id="v" color-interpolation-filters="sRGB">'
-        '<feColorMatrix values=".9 .1 .1 0 0 .2 .4 .2 0 0 .2 .2 .4 0 0 0 0 0 1 0"/></filter>'
+        '<feColorMatrix values=".45 .35 .2 0 0 .25 .65 .15 0 0 .15 .25 .35 0 0 0 0 0 1 0"/></filter>'
     )
-    s += f'<g clip-path="url(#avc)"><image {pos} href="{img(460)}"/>'
-    s += f'<image {pos} filter="url(#v)" style="image-rendering:pixelated;opacity:.32" href="{img(40)}"/></g>'
+    s += f'<g clip-path="url(#avc)"><image {pos} filter="url(#v)" style="image-rendering:pixelated" href="{img(44)}"/>'
+    s += rect(26, 168, 248, 22, GREEN, 'opacity=".18"')
+    s += "</g>"
     save("avatar.svg", 300, 350, s)
 
 def titles():
@@ -225,7 +216,7 @@ def stats(u):
     items = [
         ("public repos", repos["totalCount"], GREEN),
         ("commits · last 12 months", cc["totalCommitContributions"], RED),
-        ("pull requests", u["pullRequests"]["totalCount"], RED),
+        ("pull requests", u["pullRequests"]["totalCount"], GREEN),
         ("stars earned", sum(r["stargazerCount"] for r in repos["nodes"]), RED),
     ]
     for i, (label, v, col) in enumerate(items):
@@ -249,16 +240,15 @@ def stats(u):
             elif w < 3:
                 col, op = RED, ".85"
             else:
-                col = GREEN if c >= 6 else RED
+                col = GREEN
                 op = ".45" if c == 1 else (".75" if c < 4 else "1")
             s += rect(38 + w * 15.8, 488 + d * 15.8, 11.5, 11.5, col, f'rx="2.5" opacity="{op}"')
 
     s += text(38, 636, "one red signal sweeps the year and fires every active day", 11.5, DIM)
     s += text(718, 636, "less", 11, DIM)
-    legend = [(EMPTY, "1"), (RED, ".45"), (RED, ".75"), (GREEN, ".75"), (GREEN, "1")]
-    for k, (col, op) in enumerate(legend):
-        s += rect(752 + k * 15, 625, 11.5, 11.5, col, f'rx="2.5" opacity="{op}"')
-    s += text(834, 636, "more", 11, DIM)
+    for k, op in enumerate([".25", ".5", ".75", "1"]):
+        s += rect(756 + k * 16, 625, 12, 12, GREEN, f'rx="2.5" opacity="{op}"')
+    s += text(828, 636, "more", 11, DIM)
     save("stats.svg", 900, 676, s)
 
     sums = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
@@ -272,7 +262,7 @@ def stats(u):
         if tot > 0:
             ws += f'<circle cx="{x + 5.5:.1f}" cy="{165 - h - 4:.1f}" r="2.2" fill="{GREEN}"/>'
     ws += text(38, 198, "52 weeks of contributions", 12, DIM)
-    ws += text(862, 198, f'{cal["totalContributions"]} in the last year · best week {best}', 12, GREEN, 'text-anchor="end"')
+    ws += text(862, 198, f'{cal["totalContributions"]} in the last year · best week {best}', 12, RED, 'text-anchor="end"')
     save("weeks.svg", 900, 232, ws)
 
 def cards():
