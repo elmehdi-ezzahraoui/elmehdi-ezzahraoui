@@ -2,8 +2,8 @@ import os, json, math, base64, subprocess, urllib.request
 from html import escape
 
 # ===== PERSONNALISEZ ICI =====
-NAME = ["EZ-ZAHRAOUI", "El-Mehdi"]
-TAGLINE = "Java, Spring Boot, Angular, IA"
+NAME = ["EL-MEHDI", "EZ-ZAHRAOUI"]
+TAGLINE = "Java, Spring Boot, Angular"
 PROJECTS = [  # (dépôt, icône, description, [tags])
     ("ERP_station", "⛽", "ERP modulaire pour station-service en architecture microservices.", ["Java", "Spring Boot", "Angular"]),
     ("ebank-ms-app", "🏦", "Application bancaire distribuée avec services découplés et sécurité.", ["Java", "Spring", "Microservices"]),
@@ -139,10 +139,14 @@ def avatar():
         '<filter id="v" color-interpolation-filters="sRGB">'
         '<feColorMatrix values=".45 .35 .2 0 0 .25 .65 .15 0 0 .15 .25 .35 0 0 0 0 0 1 0"/></filter>'
     )
-    s += f'<g clip-path="url(#avc)"><image {pos} filter="url(#v)" style="image-rendering:pixelated" href="{img(44)}"/>'
+    # Photo claire en base + couche pixelisée qui apparaît brièvement puis revient au clair
+    s += f'<g clip-path="url(#avc)"><image {pos} href="{img(460)}"/>'
     s += (
-        f'<rect x="26" y="72" width="248" height="22" fill="{GREEN}" opacity=".16">'
-        '<animate attributeName="y" values="72;298;72" dur="6s" repeatCount="indefinite"/>'
+        f'<image {pos} filter="url(#v)" style="image-rendering:pixelated" opacity="0" href="{img(44)}">'
+        '<animate attributeName="opacity" values="0;0.75;0.75;0;0" keyTimes="0;0.18;0.52;0.78;1" dur="7.5s" repeatCount="indefinite"/>'
+        "</image>"
+        f'<rect x="26" y="72" width="248" height="18" fill="{GREEN}" opacity=".12">'
+        '<animate attributeName="y" values="72;302;72" dur="6.5s" repeatCount="indefinite"/>'
         "</rect></g>"
     )
     save("avatar.svg", 300, 350, s)
