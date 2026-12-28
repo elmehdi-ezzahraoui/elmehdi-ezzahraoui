@@ -16,7 +16,7 @@ LINKEDIN = ""  # ex. "https://www.linkedin.com/in/votre-profil"
 # =============================
 
 USER = os.getenv("GITHUB_REPOSITORY_OWNER", "elmehdi-ezzahraoui")
-BG, FG, DIM, A, B, LINE = "#0f1830", "#eef3fa", "#8393ad", "#ffb84d", "#4dd4e6", "#24324f"
+BG, FG, DIM, A, B, LINE = "#07120d", "#e8f5ee", "#7fa08f", "#39d98a", "#b6f36a", "#173526"
 
 # Police pixel 5x7 : une valeur (0-31) par ligne
 F = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ-", """14,17,17,31,17,17,17 30,17,30,17,17,17,30 14,17,16,16,16,17,14
@@ -68,12 +68,23 @@ def header():
     save("header.svg", 900, 275, s)
 
 def avatar():
-    r = urllib.request.urlopen(f"https://github.com/{USER}.png?size=48")
-    data = base64.b64encode(r.read()).decode()
-    s = pixel(63, 20, "PLAYER-I", 4, FG)
-    s += (f'<image x="30" y="65" width="240" height="240" style="image-rendering:pixelated" '
-          f'href="data:{r.headers.get_content_type()};base64,{data}"/>')
+    def img(size):
+        r = urllib.request.urlopen(f"https://github.com/{USER}.png?size={size}")
+        return f"data:{r.headers.get_content_type()};base64," + base64.b64encode(r.read()).decode()
+    pos = 'x="30" y="65" width="240" height="240"'
+    s = ('<style>.x{animation:x 7s ease-in-out infinite}@keyframes x{0%,30%{opacity:1}50%,80%{opacity:0}100%{opacity:1}}</style>'
+         '<filter id="v" color-interpolation-filters="sRGB"><feColorMatrix values=".07 .24 .02 0 0 .25 .85 .09 0 0 .15 .5 .05 0 0 0 0 0 1 0"/></filter>')
+    s += pixel(63, 20, "PLAYER-I", 4, A) + f'<image {pos} href="{img(460)}"/>'
+    s += f'<g class="x"><image {pos} filter="url(#v)" style="image-rendering:pixelated" href="{img(40)}"/></g>'
     save("avatar.svg", 300, 325, s)
+
+def titles():
+    for name, word in [("about", "A PROPOS"), ("work", "PROJETS"), ("contact", "CONTACT")]:
+        w = len(word)*30 - 5
+        x = (900 - w) / 2
+        s = pixel(x, 18, word, 5, A) + rect(40, 34, x-70, 2, LINE, 'class="g"') + rect(x+w+30, 34, x-70, 2, LINE, 'class="g"')
+        s += f'<circle class="p" cx="30" cy="35" r="5" fill="{B}"/><circle class="p" cx="870" cy="35" r="5" fill="{B}"/>'
+        save(f"t_{name}.svg", 900, 70, s)
 
 QUERY = """query($u:String!){user(login:$u){
  repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
@@ -141,12 +152,12 @@ def cards():
 def readme():
     links = "".join(f'<a href="https://github.com/{USER}/{p[0]}"><img src="card{i}.svg" width="49%" alt="{p[0]}"></a>\n'
                     for i, p in enumerate(PROJECTS))
-    contact = f"[![GitHub](https://img.shields.io/badge/GitHub-{USER.replace('-', '--')}-ffb84d?style=for-the-badge)](https://github.com/{USER})"
+    contact = f"[![GitHub](https://img.shields.io/badge/GitHub-{USER.replace('-', '--')}-39d98a?style=for-the-badge)](https://github.com/{USER})"
     if LINKEDIN:
-        contact += f" [![LinkedIn](https://img.shields.io/badge/LinkedIn-contact-4dd4e6?style=for-the-badge)]({LINKEDIN})"
+        contact += f" [![LinkedIn](https://img.shields.io/badge/LinkedIn-contact-b6f36a?style=for-the-badge)]({LINKEDIN})"
     open("README.md", "w", encoding="utf-8").write(f"""<img src="header.svg" width="100%" alt="{' '.join(NAME)}">
 
-## À propos
+<img src="t_about.svg" width="100%" alt="À propos">
 
 <img src="avatar.svg" align="right" width="220" alt="Avatar">
 
@@ -160,17 +171,17 @@ def readme():
 
 <img src="stats.svg" width="100%" alt="Statistiques">
 
-## Projets
+<img src="t_work.svg" width="100%" alt="Projets">
 
 <p>
 {links}</p>
 
-## Contact
+<img src="t_contact.svg" width="100%" alt="Contact">
 
 {contact}
 """)
 
 if __name__ == "__main__":
-    header(); avatar(); stats(fetch()); cards(); readme()
+    header(); avatar(); titles(); stats(fetch()); cards(); readme()
     if os.getenv("GITHUB_ACTIONS"):
-        subprocess.run(["git", "add", "avatar.svg"] + [f"card{i}.svg" for i in range(len(PROJECTS))], check=True)
+        subprocess.run(["git", "add", "avatar.svg", "t_about.svg", "t_work.svg", "t_contact.svg"] + [f"card{i}.svg" for i in range(len(PROJECTS))], check=True)
