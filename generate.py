@@ -2,8 +2,8 @@ import os, json, math, base64, subprocess, urllib.request
 from html import escape
 
 # ===== PERSONNALISEZ ICI =====
-NAME = ["EL-MEHDI", "EZ-ZAHRAOUI"]
-TAGLINE = "Java, Spring Boot, Angular"
+NAME = ["EZ-ZAHRAOUI", "El-Mehdi"]
+TAGLINE = "Java, Spring Boot, Angular, IA"
 PROJECTS = [  # (dépôt, icône, description, [tags])
     ("ERP_station", "⛽", "ERP modulaire pour station-service en architecture microservices.", ["Java", "Spring Boot", "Angular"]),
     ("ebank-ms-app", "🏦", "Application bancaire distribuée avec services découplés et sécurité.", ["Java", "Spring", "Microservices"]),
@@ -47,21 +47,20 @@ def pixel(x, y, word, s, fill, shadow=None):
                     if shadow:
                         cells.append(rect(px + s * 0.55, py + s * 0.55, s, s, shadow))
                     cells.append(rect(px, py, s, s, fill))
-        out += f'<g class="f" style="animation-delay:{i*0.09:.2f}s">{"".join(cells)}</g>'
+        delay = i * 0.08
+        out += (
+            f'<g class="f" style="animation-delay:{delay:.2f}s">'
+            f'<animate attributeName="opacity" values="0;1" dur="0.35s" begin="{delay:.2f}s" fill="freeze"/>'
+            f'{"".join(cells)}</g>'
+        )
     return out
 
 def save(name, w, h, body):
     css = (
         "text{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}"
-        ".p{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.22}}"
-        ".cur{animation:cur 1s steps(1,end) infinite}@keyframes cur{50%{opacity:0}}"
-        ".f{animation:f .45s both}@keyframes f{from{opacity:0}}"
-        ".g,.u,.z{transform-box:fill-box;animation:g 1.2s ease-out both}"
-        ".u{animation-name:u;transform-origin:bottom}"
-        ".z{animation-name:z;transform-origin:center}"
-        "@keyframes g{from{transform:scaleX(0)}}"
-        "@keyframes u{from{transform:scaleY(0)}}"
-        "@keyframes z{from{transform:scale(0)}}"
+        ".p{animation:p 2.2s ease-in-out infinite}@keyframes p{0%,100%{opacity:1}50%{opacity:.22}}"
+        ".cur{animation:cur 1s steps(1,end) infinite}@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}"
+        ".f{animation:f .45s ease-out both}@keyframes f{from{opacity:0}}"
         "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
     )
     svg = (
@@ -95,7 +94,13 @@ def tree_art(cx=715, base_y=252):
     ]
     for i, (dx, dy, col) in enumerate(leaves):
         x, y = cx + dx, base_y + dy
-        out += f'<circle class="p" style="animation-delay:{i*0.13:.2f}s" cx="{x}" cy="{y}" r="{3.2 if i%2 else 4.2}" fill="{col}"/>'
+        r = 3.2 if i % 2 else 4.2
+        dur = 1.6 + (i % 5) * 0.35
+        out += (
+            f'<circle class="p" style="animation-delay:{i*0.13:.2f}s" cx="{x}" cy="{y}" r="{r}" fill="{col}">'
+            f'<animate attributeName="opacity" values="1;.22;1" dur="{dur:.2f}s" repeatCount="indefinite"/>'
+            f'</circle>'
+        )
     return out
 
 def header(repos_count, contrib_count):
@@ -106,10 +111,13 @@ def header(repos_count, contrib_count):
     )
     for i, word in enumerate(NAME):
         s += pixel(36, 76 + i * 58, word, 5.4, FG, shadow=RED)
+    cursor_x = 54 + len(TAGLINE) * 9.6
     s += (
         text(36, 212, "$ ", 16, GREEN)
         + text(54, 212, TAGLINE, 16, FG)
-        + rect(54 + len(TAGLINE) * 9.6, 197, 10, 19, GREEN, 'class="cur"')
+        + f'<rect x="{cursor_x:.1f}" y="197" width="10" height="19" fill="{GREEN}" class="cur">'
+        + '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.49;.5;1" dur="1s" repeatCount="indefinite"/>'
+        + "</rect>"
         + rect(36, 232, 520, 1, LINE)
         + rect(36, 245, 11, 11, RED, 'rx="2"')
         + rect(52, 245, 11, 11, GREEN, 'rx="2"')
@@ -132,8 +140,11 @@ def avatar():
         '<feColorMatrix values=".45 .35 .2 0 0 .25 .65 .15 0 0 .15 .25 .35 0 0 0 0 0 1 0"/></filter>'
     )
     s += f'<g clip-path="url(#avc)"><image {pos} filter="url(#v)" style="image-rendering:pixelated" href="{img(44)}"/>'
-    s += rect(26, 168, 248, 22, GREEN, 'opacity=".18"')
-    s += "</g>"
+    s += (
+        f'<rect x="26" y="72" width="248" height="22" fill="{GREEN}" opacity=".16">'
+        '<animate attributeName="y" values="72;298;72" dur="6s" repeatCount="indefinite"/>'
+        "</rect></g>"
+    )
     save("avatar.svg", 300, 350, s)
 
 def titles():
@@ -141,13 +152,13 @@ def titles():
         w = len(word) * 28 - 4
         x = (900 - w) / 2
         s = (
-            rect(32, 35, x - 56, 1.5, LINE, 'class="g"')
-            + rect(x + w + 24, 35, 900 - 32 - (x + w + 24), 1.5, LINE, 'class="g"')
-            + f'<circle class="p" cx="26" cy="35" r="4.5" fill="{RED}"/>'
+            rect(32, 35, x - 56, 1.5, LINE)
+            + rect(x + w + 24, 35, 900 - 32 - (x + w + 24), 1.5, LINE)
+            + f'<circle class="p" cx="26" cy="35" r="4.5" fill="{RED}"><animate attributeName="opacity" values="1;.25;1" dur="2.2s" repeatCount="indefinite"/></circle>'
             + f'<circle cx="{x - 16}" cy="35" r="3.5" fill="{GREEN}"/>'
             + pixel(x, 19, word, 4.6, FG, shadow=RED)
             + f'<circle cx="{x + w + 16}" cy="35" r="3.5" fill="{GREEN}"/>'
-            + f'<circle class="p" cx="874" cy="35" r="4.5" fill="{RED}"/>'
+            + f'<circle class="p" cx="874" cy="35" r="4.5" fill="{RED}"><animate attributeName="opacity" values="1;.25;1" dur="2.2s" repeatCount="indefinite"/></circle>'
         )
         save(f"t_{name}.svg", 900, 70, s)
 
@@ -189,7 +200,10 @@ def stats(u):
     if top:
         m = top[0][1]
         poly = " ".join(f"{x:.0f},{y:.0f}" for x, y in (pt(i, 84 * math.sqrt(v / m)) for i, (_, v) in enumerate(top)))
-        s += f'<polygon points="{poly}" class="z" fill="{RED}" fill-opacity=".22" stroke="{RED}" stroke-width="2"/>'
+        s += (
+            f'<g><animateTransform attributeName="transform" type="scale" from="0" to="1" dur="0.9s" additive="sum" fill="freeze"/>'
+            f'<polygon points="{poly}" fill="{RED}" fill-opacity=".22" stroke="{RED}" stroke-width="2"/></g>'
+        )
         for i, (name, v) in enumerate(top):
             px, py = pt(i, 84 * math.sqrt(v / m))
             s += f'<circle cx="{px:.0f}" cy="{py:.0f}" r="3.5" fill="{GREEN}"/>'
@@ -207,9 +221,16 @@ def stats(u):
         s += rect(cur_x, 58, max(seg - 2, 2), 9, col, 'rx="4"')
         cur_x += seg
         y = 100 + i * 31
+        bar_w = max(bw * (v / total), 4)
         s += f'<circle cx="{bx + 6}" cy="{y - 4}" r="4.5" fill="{col}"/>'
         s += text(bx + 20, y, name, 12.5, FG)
         s += text(bx + bw, y, f"{v/total:.1%}", 12.5, col, 'text-anchor="end"')
+        s += rect(bx, y + 7, bw, 4, LINE, 'rx="2"')
+        s += (
+            f'<rect x="{bx}" y="{y + 7}" width="{bar_w:.1f}" height="4" fill="{col}" rx="2">'
+            f'<animate attributeName="width" from="0" to="{bar_w:.1f}" dur="0.9s" fill="freeze"/>'
+            f'</rect>'
+        )
     s += text(476, 286, "generated via GitHub GraphQL", 11, DIM)
 
     s += panel(16, 316, 868, 106)
@@ -242,7 +263,12 @@ def stats(u):
             else:
                 col = GREEN
                 op = ".45" if c == 1 else (".75" if c < 4 else "1")
-            s += rect(38 + w * 15.8, 488 + d * 15.8, 11.5, 11.5, col, f'rx="2.5" opacity="{op}"')
+            cx_cell = 38 + w * 15.8
+            anim = ""
+            if c > 0:
+                begin = (w * 0.08) % 4.0
+                anim = f'<animate attributeName="opacity" values="{op};1;{op}" dur="4.2s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            s += f'<rect x="{cx_cell:.1f}" y="{488 + d * 15.8:.1f}" width="11.5" height="11.5" fill="{col}" rx="2.5" opacity="{op}">{anim}</rect>'
 
     s += text(38, 636, "one red signal sweeps the year and fires every active day", 11.5, DIM)
     s += text(718, 636, "less", 11, DIM)
@@ -257,8 +283,14 @@ def stats(u):
     for w, tot in enumerate(sums):
         x = 38 + w * 15.8
         h = 128 * (tot / best)
+        bh = max(h, 2)
         ws += f'<line x1="{x + 6:.1f}" y1="10" x2="{x + 6:.1f}" y2="{165 - h:.1f}" stroke="{LINE}" stroke-width=".6" opacity=".45"/>'
-        ws += rect(x, 165 - h, 11, max(h, 2), RED, f'rx="2" class="u" style="animation-delay:{w*0.02:.2f}s"')
+        ws += (
+            f'<rect x="{x:.1f}" y="{165 - bh:.1f}" width="11" height="{bh:.1f}" fill="{RED}" rx="2">'
+            f'<animate attributeName="height" from="0" to="{bh:.1f}" dur="0.9s" fill="freeze"/>'
+            f'<animate attributeName="y" from="165" to="{165 - bh:.1f}" dur="0.9s" fill="freeze"/>'
+            f'</rect>'
+        )
         if tot > 0:
             ws += f'<circle cx="{x + 5.5:.1f}" cy="{165 - h - 4:.1f}" r="2.2" fill="{GREEN}"/>'
     ws += text(38, 198, "52 weeks of contributions", 12, DIM)
@@ -269,7 +301,11 @@ def cards():
     for i, (repo, icon, desc, tags) in enumerate(PROJECTS):
         accent = GREEN if i == len(PROJECTS) - 1 else RED
         s = panel(4, 4, 432, 166)
-        s += rect(4, 18, 4, 138, accent, 'rx="2"')
+        s += (
+            f'<rect x="4" y="18" width="4" height="138" fill="{accent}" rx="2">'
+            '<animate attributeName="opacity" values="1;.35;1" dur="2.6s" repeatCount="indefinite"/>'
+            "</rect>"
+        )
         s += text(24, 42, f"{icon}  {repo}", 17, FG, 'font-weight="bold"')
         s += text(414, 42, "open ↗", 12, DIM, 'text-anchor="end"')
         words, lines, cur = desc.split(), [], ""
