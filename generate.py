@@ -2,7 +2,7 @@ import os, json, math, base64, subprocess, urllib.request
 from html import escape
 
 # ===== PERSONNALISEZ ICI =====
-NAME = ["EL-MEHDI", "EZ-ZAHRAOUI"]
+NAME = ["EZ-ZAHRAOUI","El-Mehdi"]
 TAGLINE = "Java, Spring Boot, Angular"
 PROJECTS = [  # (dépôt, icône, description, [tags])
     ("ERP_station", "⛽", "ERP modulaire pour station-service en architecture microservices.", ["Java", "Spring Boot", "Angular"]),
